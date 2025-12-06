@@ -1,0 +1,293 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Hotel Dashboard — {{ hotel.name }}{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-3">
+  <h3 class="mb-2">Hotel Dashboard</h3>
+  <p class="text-muted small mb-4">
+    Live overview of rooms, requests &amp; revenue
+  </p>
+
+  <div class="row g-3 mb-3">
+    <!-- Total rooms -->
+    <div class="col-md-3 col-sm-6">
+      <div class="card shadow-sm border-0 h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <div class="text-muted small">Total rooms</div>
+              <div class="fs-4 fw-semibold">{{ total_rooms }}</div>
+              <div class="small text-muted mt-1">
+                Busy: {{ busy_rooms }} · Free: {{ free_rooms }}
+              </div>
+            </div>
+            <div class="rounded-circle bg-primary-subtle d-flex align-items-center justify-content-center"
+                 style="width:40px;height:40px;">
+              🏨
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Active stays / cleaning -->
+    <div class="col-md-3 col-sm-6">
+      <div class="card shadow-sm border-0 h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <div class="text-muted small">Active stays</div>
+              <div class="fs-4 fw-semibold">{{ active_stays_count }}</div>
+              <div class="small text-muted mt-1">
+                Cleaning: {{ cleaning_rooms }} room(s)
+              </div>
+            </div>
+            <div class="rounded-circle bg-success-subtle d-flex align-items-center justify-content-center"
+                 style="width:40px;height:40px;">
+              🛏️
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Revenue today -->
+    <div class="col-md-3 col-sm-6">
+      <div class="card shadow-sm border-0 h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <div class="text-muted small">Revenue today</div>
+              <div class="fs-4 fw-semibold">₹ {{ revenue_today }}</div>
+              <div class="small text-muted mt-1">
+                Unpaid dues: <strong>₹ {{ unpaid_total }}</strong>
+              </div>
+            </div>
+            <div class="rounded-circle bg-warning-subtle d-flex align-items-center justify-content-center"
+                 style="width:40px;height:40px;">
+              💰
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Requests today -->
+    <div class="col-md-3 col-sm-6">
+      <div class="card shadow-sm border-0 h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <div class="text-muted small">Requests today</div>
+              <div class="fs-4 fw-semibold">
+                {{ food_reqs_today|add:svc_reqs_today }}
+              </div>
+              <div class="small text-muted mt-1">
+                Food: <strong>{{ food_reqs_today }}</strong> ·
+                Service: <strong>{{ svc_reqs_today }}</strong>
+              </div>
+            </div>
+            <div class="rounded-circle bg-info-subtle d-flex align-items-center justify-content-center"
+                 style="width:40px;height:40px;">
+              📲
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Second row -->
+  <div class="row g-3 mb-3">
+    <!-- Room status -->
+    <div class="col-md-4">
+      <div class="card shadow-sm border-0 h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <div>
+              <div class="fw-semibold">Room status</div>
+              <div class="text-muted small">Busy / Free / Cleaning</div>
+            </div>
+          </div>
+          <ul class="list-unstyled mb-0 small">
+            <li class="d-flex justify-content-between">
+              <span>Busy</span>
+              <strong>{{ busy_rooms }}</strong>
+            </li>
+            <li class="d-flex justify-content-between">
+              <span>Free</span>
+              <strong>{{ free_rooms }}</strong>
+            </li>
+            <li class="d-flex justify-content-between">
+              <span>Cleaning</span>
+              <strong>{{ cleaning_rooms }}</strong>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Requests today (food vs service) -->
+    <div class="col-md-4">
+      <div class="card shadow-sm border-0 h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <div>
+              <div class="fw-semibold">Requests today</div>
+              <div class="text-muted small">Food vs Service</div>
+            </div>
+          </div>
+          <ul class="list-unstyled mb-0 small">
+            <li class="d-flex justify-content-between">
+              <span>Food</span>
+              <strong>{{ food_reqs_today }}</strong>
+            </li>
+            <li class="d-flex justify-content-between">
+              <span>Service</span>
+              <strong>{{ svc_reqs_today }}</strong>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Request status today -->
+    <div class="col-md-4">
+      <div class="card shadow-sm border-0 h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <div>
+              <div class="fw-semibold">Request status (today)</div>
+              <div class="text-muted small">Pending / Completed / Cancelled</div>
+            </div>
+          </div>
+          <ul class="list-unstyled mb-0 small">
+            <li class="d-flex justify-content-between">
+              <span>Pending (New + Accepted)</span>
+              <strong>{{ pending_today }}</strong>
+            </li>
+            <li class="d-flex justify-content-between">
+              <span>Completed</span>
+              <strong>{{ completed_today }}</strong>
+            </li>
+            <li class="d-flex justify-content-between">
+              <span>Cancelled</span>
+              <strong>{{ cancelled_today }}</strong>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Third row: top items -->
+  <div class="row g-3 mb-3">
+    <!-- Top food items -->
+    <div class="col-md-6">
+      <div class="card shadow-sm border-0 h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <div>
+              <div class="fw-semibold">Top food items</div>
+              <div class="text-muted small">By quantity (all time)</div>
+            </div>
+          </div>
+          {% if top_food_items %}
+            <ul class="list-group list-group-flush small">
+              {% for row in top_food_items %}
+                <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                  <span>{{ row.item__name|default:"(Unnamed item)" }}</span>
+                  <strong>{{ row.total_qty }}</strong>
+                </li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <div class="text-muted small">No food data yet.</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Top services -->
+    <div class="col-md-6">
+      <div class="card shadow-sm border-0 h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <div>
+              <div class="fw-semibold">Top services</div>
+              <div class="text-muted small">By usage count (all time)</div>
+            </div>
+          </div>
+          {% if top_service_items %}
+            <ul class="list-group list-group-flush small">
+              {% for row in top_service_items %}
+                <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                  <span>{{ row.service_item__name|default:"(No name)" }}</span>
+                  <strong>{{ row.total_count }}</strong>
+                </li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <div class="text-muted small">No service data yet.</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Revenue chart -->
+  <div class="row g-3">
+    <div class="col-12">
+      <div class="card shadow-sm border-0">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <div>
+              <div class="fw-semibold">Revenue (last 7 days)</div>
+              <div class="text-muted small">Based on paid stays</div>
+            </div>
+          </div>
+          <canvas id="revenueChart" style="max-height:260px;"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  (function () {
+    const ctx = document.getElementById("revenueChart");
+    if (!ctx) return;
+
+    const labels = {{ day_labels|safe }};
+    const data = {{ day_data|safe }};
+
+    new Chart(ctx, {
+      type: "line",
+      data: {
+        labels: labels,
+        datasets: [{
+          label: "Revenue (₹)",
+          data: data,
+          tension: 0.3,
+          fill: false,
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          y: {
+            beginAtZero: true
+          }
+        }
+      }
+    });
+  })();
+</script>
+
+{% endblock %}
